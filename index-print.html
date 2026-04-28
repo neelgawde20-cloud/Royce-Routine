@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Royce — Medical & Care Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --amber: #C8861A;
+      --amber-light: #F5E5BF;
+      --cream: #FEF7E8;
+      --brown: #3D2C1A;
+      --brown-light: #7A6040;
+      --border: #E8D5A8;
+      --card: #FFFBF2;
+      --green: #3A7A50;
+      --red: #B03020;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--brown);
+      font-size: 13px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 16mm 18mm;
+      background: white;
+      break-after: page;
+    }
+
+    /* Cover page */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 297mm;
+      text-align: center;
+      background: linear-gradient(160deg, #FEF7E8 0%, #F5E5BF 100%);
+    }
+    .cover img {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--amber);
+      box-shadow: 0 8px 32px rgba(180,100,0,0.2);
+      margin-bottom: 24px;
+    }
+    .cover h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+    .cover .sub {
+      font-size: 1rem;
+      color: var(--brown-light);
+      margin-bottom: 6px;
+    }
+    .cover .meta {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      margin-top: 20px;
+    }
+    .cover .pill {
+      background: var(--amber); color: white;
+      padding: 6px 16px; border-radius: 20px;
+      font-size: 0.84rem; font-weight: 500;
+    }
+    .cover .generated {
+      position: absolute; bottom: 28mm;
+      font-size: 0.78rem; color: var(--brown-light);
+    }
+    .cover .paw {
+      margin-top: 32px; opacity: 0.18;
+    }
+
+    /* Section pages */
+    .section-header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 2.5px solid var(--amber);
+    }
+    .section-header h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--brown);
+    }
+    .section-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--amber-light);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+
+    .row { display: flex; gap: 12px; margin-bottom: 10px; }
+    .stat-card {
+      flex: 1; background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      break-inside: avoid;
+    }
+    .stat-label {
+      font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--brown-light);
+      font-weight: 500; margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.5rem; font-weight: 700; color: var(--amber);
+      line-height: 1.1;
+    }
+    .stat-sub { font-size: 0.74rem; color: var(--brown-light); margin-top: 3px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px; border-radius: 12px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+    .badge-amber { background: var(--amber-light); color: var(--amber); }
+    .badge-green { background: #D4EDDA; color: var(--green); }
+    .badge-red   { background: #F9D6D0; color: var(--red); }
+    .badge-gray  { background: #F0ECE4; color: #7a6040; }
+    .badge-blue  { background: #D6E8F9; color: #2a5a9a; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; padding: 8px 12px; font-weight: 600; font-size: 0.72rem;
+         text-transform: uppercase; letter-spacing: 0.05em; color: var(--brown-light);
+         border-bottom: 1.5px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fdf9f2; }
+
+    .timeline { padding-left: 20px; position: relative; }
+    .timeline::before { content:''; position:absolute; left:6px; top:8px; bottom:8px;
+      width:2px; background:var(--amber-light); border-radius:1px; }
+    .timeline-item { position: relative; margin-bottom: 16px; break-inside: avoid; }
+    .timeline-dot { position:absolute; left:-17px; top:5px; width:10px; height:10px;
+      border-radius:50%; background:var(--amber); border:2px solid white;
+      box-shadow:0 0 0 2px var(--amber-light); }
+    .timeline-title { font-weight:600; font-size:0.9rem; color:var(--brown); }
+    .timeline-date { font-size:0.76rem; color:var(--brown-light); margin-top:2px; }
+    .timeline-desc { font-size:0.84rem; color:var(--brown); margin-top:5px; line-height:1.5; }
+
+    .incident-card {
+      border-left: 3px solid var(--amber);
+      padding: 10px 14px; margin-bottom: 10px;
+      background: var(--card); border-radius: 0 8px 8px 0;
+      break-inside: avoid;
+    }
+    .incident-card.sev-high { border-left-color: var(--red); }
+    .incident-card.sev-emergency { border-left-color: var(--red); background:#fff8f6; }
+
+    .empty { color: var(--brown-light); font-style: italic; padding: 20px 0; text-align: center; }
+
+    .footer {
+      position: fixed; bottom: 10mm; left: 0; right: 0;
+      text-align: center; font-size: 0.72rem; color: var(--border);
+      display: none;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: white; }
+      .page { margin: 0; width: 100%; }
+      .footer { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- All content rendered by JS from localStorage -->
+<div id="report"></div>
+
+<script>
+const KEY = 'royce_v1';
+const BIRTH = new Date('2026-02-27');
+
+function fmtDate(s) {
+  if (!s) return '—';
+  return new Date(s + 'T12:00:00').toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+function ageAt(s) {
+  return Math.max(0, Math.floor((new Date(s) - BIRTH) / 86400000));
+}
+function fmtAge(days) {
+  if (days < 30) return `${days} days`;
+  const m = Math.floor(days / 30.44);
+  const d = Math.round(days - m * 30.44);
+  return d > 0 ? `${m}m ${d}d` : `${m} months`;
+}
+function currentAge() {
+  return Math.floor((Date.now() - BIRTH) / 86400000);
+}
+function badge(text, cls) {
+  return `<span class="badge badge-${cls||'amber'}">${text}</span>`;
+}
+
+let data;
+try {
+  const raw = localStorage.getItem(KEY);
+  data = raw ? { ...defaultData(), ...JSON.parse(raw) } : defaultData();
+} catch(e) {
+  data = defaultData();
+}
+
+function defaultData() {
+  return {
+    intake: [], growth: [], vaccinations: [], incidents: [],
+    milestones: [
+      { id:'m1', date:'2026-02-27', title:'Born', description:'Royce was born in Himachal Pradesh from a healthy lineage', isCustom:false },
+      { id:'m2', date:'2026-04-27', title:'Came Home', description:'Royce joined the family', isCustom:false },
+    ],
+    photos: [],
+  };
+}
+
+function buildReport() {
+  const age = currentAge();
+  const latestG = [...data.growth].sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+  const today = new Date().toISOString().slice(0,10);
+  const upcoming = [...data.vaccinations].filter(v=>v.nextDue&&v.nextDue>=today).sort((a,b)=>new Date(a.nextDue)-new Date(b.nextDue))[0];
+
+  // ── PAGE 1: COVER ──
+  let html = `
+  <div class="page cover">
+    <img src="uploads/royce_photo-1777356072872.png" alt="Royce" onerror="this.style.display='none'">
+    <h1>Royce</h1>
+    <div class="sub">Golden Retriever &nbsp;·&nbsp; Male &nbsp;·&nbsp; Himachal Pradesh</div>
+    <div class="sub">Born: February 27, 2026</div>
+    <div class="meta">
+      <span class="pill">${fmtAge(age)} old</span>
+      <span class="pill">Day ${age}</span>
+      ${latestG?.weight ? `<span class="pill">${latestG.weight} kg</span>` : ''}
+      ${upcoming ? `<span class="pill">Next vaccine: ${fmtDate(upcoming.nextDue)}</span>` : ''}
+    </div>
+    <div class="paw">
+      <svg width="60" height="60" viewBox="0 0 64 64" fill="#C8861A">
+        <ellipse cx="32" cy="44" rx="12" ry="10"/>
+        <ellipse cx="18" cy="30" rx="6" ry="8"/>
+        <ellipse cx="46" cy="30" rx="6" ry="8"/>
+        <ellipse cx="24" cy="18" rx="5.5" ry="7"/>
+        <ellipse cx="40" cy="18" rx="5.5" ry="7"/>
+      </svg>
+    </div>
+    <div class="generated">Generated on ${fmtDate(today)} &nbsp;·&nbsp; Royce Puppy Tracker</div>
+  </div>`;
+
+  // ── PAGE 2: SUMMARY + GROWTH ──
+  const sortedG = [...data.growth].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  html += `<div class="page">
+    <div class="section-header">
+      <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8861A" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h2>Growth Tracker</h2>
+    </div>
+    <div class="row">
+      <div class="stat-card"><div class="stat-label">Current Weight</div><div class="stat-value">${latestG?.weight||'—'}<span style="font-size:1rem"> kg</span></div><div class="stat-sub">${latestG?fmtDate(latestG.date):'Not measured'}</div></div>
+      <div class="stat-card"><div class="stat-label">Shoulder Height</div><div class="stat-value">${latestG?.height||'—'}<span style="font-size:1rem">${latestG?.height?' cm':''}</span></div><div class="stat-sub">${latestG?.height?fmtDate(latestG.date):'Not measured'}</div></div>
+      <div class="stat-card"><div class="stat-label">Neck Circumference</div><div class="stat-value">${latestG?.neck||'—'}<span style="font-size:1rem">${latestG?.neck?' cm':''}</span></div><div class="stat-sub">${latestG?.neck?fmtDate(latestG.date):'Not measured'}</div></div>
+    </div>
+    ${sortedG.length > 0 ? `
+    <table>
+      <thead><tr><th>Date</th><th>Age</th><th>Weight</th><th>Height</th><th>Neck</th><th>Notes</th></tr></thead>
+      <tbody>
+        ${sortedG.map(r=>`<tr>
+          <td>${fmtDate(r.date)}</td>
+          <td>Day ${ageAt(r.date)}</td>
+          <td>${r.weight?r.weight+' kg':'—'}</td>
+          <td>${r.height?r.height+' cm':'—'}</td>
+          <td>${r.neck?r.neck+' cm':'—'}</td>
+          <td style="color:#7a6040;font-style:italic">${r.notes||''}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : '<div class="empty">No growth measurements recorded yet.</div>'}
+  </div>`;
+
+  // ── PAGE 3: VACCINATIONS ──
+  const sortedV = [...data.vaccinations].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  html += `<div class="page">
+    <div class="section-header">
+      <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8861A" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h2>Vaccination History</h2>
+    </div>
+    ${sortedV.length > 0 ? `
+    <table>
+      <thead><tr><th>Vaccine</th><th>Date Given</th><th>Next Due</th><th>Veterinarian</th><th>Clinic</th><th>Batch No.</th></tr></thead>
+      <tbody>
+        ${sortedV.map(v=>{
+          const name = v.vaccine==='Other'?v.custom:v.vaccine;
+          const daysUntil = v.nextDue ? Math.ceil((new Date(v.nextDue)-new Date(today))/86400000) : null;
+          const dueBadge = daysUntil !== null ? (daysUntil < 0 ? badge('Overdue','red') : daysUntil <= 7 ? badge('Soon','amber') : badge('Upcoming','green')) : '';
+          return `<tr>
+            <td><strong>${name||'—'}</strong>${v.notes?`<br><span style="color:#7a6040;font-style:italic;font-size:0.78rem">${v.notes}</span>`:''}</td>
+            <td>${fmtDate(v.date)}</td>
+            <td>${v.nextDue?fmtDate(v.nextDue)+' '+dueBadge:'—'}</td>
+            <td>${v.vet?'Dr. '+v.vet:'—'}</td>
+            <td>${v.clinic||'—'}</td>
+            <td style="font-size:0.78rem;color:#7a6040">${v.batchNo||'—'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>` : '<div class="empty">No vaccination records yet.</div>'}
+  </div>`;
+
+  // ── PAGE 4: HEALTH INCIDENTS ──
+  const sortedI = [...data.incidents].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const sevClass = { Low:'gray', Medium:'amber', High:'red', Emergency:'red' };
+  const sevCard  = { Low:'', Medium:'', High:'sev-high', Emergency:'sev-emergency' };
+  html += `<div class="page">
+    <div class="section-header">
+      <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8861A" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.5" fill="#C8861A"/></svg></div>
+      <h2>Health Incidents</h2>
+    </div>
+    ${sortedI.length === 0 ? '<div class="empty">No health incidents recorded. Great news!</div>' : sortedI.map(inc=>`
+    <div class="incident-card ${sevCard[inc.severity]||''}">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px">
+        ${badge(inc.severity||'Low', sevClass[inc.severity]||'gray')}
+        ${badge(inc.type,'gray')}
+        ${inc.vetConsulted?badge('Vet Consulted','green'):''}
+        <span style="margin-left:auto;font-size:0.78rem;color:#7a6040">${fmtDate(inc.date)}</span>
+      </div>
+      <div style="font-weight:600;font-size:0.9rem;color:#3D2C1A">${inc.title||inc.type}</div>
+      ${inc.description?`<div style="margin-top:6px;font-size:0.84rem;color:#3D2C1A;line-height:1.55">${inc.description}</div>`:''}
+      ${inc.medication?`<div style="margin-top:5px;font-size:0.8rem"><strong>Medication:</strong> ${inc.medication}</div>`:''}
+      ${inc.notes?`<div style="margin-top:4px;font-size:0.8rem;font-style:italic;color:#7a6040">${inc.notes}</div>`:''}
+    </div>`).join('')}
+  </div>`;
+
+  // ── PAGE 5: MILESTONES ──
+  const sortedM = [...data.milestones].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  html += `<div class="page">
+    <div class="section-header">
+      <div class="section-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8861A" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <h2>Life Milestones</h2>
+    </div>
+    ${sortedM.length === 0 ? '<div class="empty">No milestones recorded yet.</div>' : `
+    <div class="timeline">
+      ${sortedM.map(m=>`
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-title">${m.title} ${!m.isCustom?badge('Key milestone','amber'):''}</div>
+        <div class="timeline-date">${fmtDate(m.date)} &nbsp;·&nbsp; Day ${ageAt(m.date)}</div>
+        ${m.description?`<div class="timeline-desc">${m.description}</div>`:''}
+      </div>`).join('')}
+    </div>`}
+
+    ${data.photos.length > 0 ? `
+    <div style="margin-top:28px">
+      <div style="font-weight:600;font-size:0.88rem;color:#7a6040;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">Photo Memories (${data.photos.length})</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        ${[...data.photos].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,8).map(p=>`
+        <div style="break-inside:avoid">
+          <img src="${p.data}" style="width:100%;height:80px;object-fit:cover;border-radius:8px;display:block" alt="${p.caption||'Royce'}">
+          ${p.caption?`<div style="font-size:0.7rem;color:#7a6040;margin-top:3px;text-align:center">${p.caption}</div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>` : ''}
+  </div>`;
+
+  document.getElementById('report').innerHTML = html;
+}
+
+buildReport();
+</script>
+
+<script>
+// Auto-print after fonts and DOM are ready
+document.fonts.ready.then(() => {
+  setTimeout(() => { window.print(); }, 800);
+});
+</script>
+</body>
+</html>
